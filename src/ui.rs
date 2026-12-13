@@ -81,7 +81,8 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         egui::Frame::new().fill(sc.surface).corner_radius(CornerRadius::same(24)).inner_margin(Margin::same(20)).show(ui, |ui| {
             ui.set_min_size(ui.available_size());
             // the first frame can be tiny before the window gets its size
-            if ui.available_width() < 700.0 || ui.available_height() < 300.0 {
+            if ui.available_width() < 600.0 || ui.available_height() < 300.0 {
+                ui.label(RichText::new("Make the window a bit bigger.").color(sc.on_surface_variant));
                 return;
             }
             if app.client.is_none() || (app.repos.is_empty() && app.busy > 0) {
@@ -301,7 +302,7 @@ fn overview(app: &mut App, ui: &mut egui::Ui, sc: &Scheme) {
                         let s = Severity::of(&g.severity);
                         ui.painter().circle_filled(pos2(rect.left() + 8.0, rect.center().y), 4.5, sev_color(s));
                         put_text(ui, pos2(rect.left() + 20.0, rect.center().y), &rule_short(&g.rule_id), FontId::proportional(13.5), sc.on_surface, rect.width() - 110.0);
-                        ui.painter().text(rect.right_center() - vec2(8.0, 0.0), Align2::RIGHT_CENTER, format!("{} · {} repos", g.count, g.repos), FontId::proportional(12.5), sc.on_surface_variant);
+                        ui.painter().text(rect.right_center() - vec2(8.0, 0.0), Align2::RIGHT_CENTER, format!("{} in {} repo{}", g.count, g.repos, if g.repos == 1 { "" } else { "s" }), FontId::proportional(12.5), sc.on_surface_variant);
                         if resp.on_hover_text(format!("{}\n{}", g.rule_id, g.message)).clicked() {
                             pick = Some(g.rule_id.clone());
                         }
@@ -1070,7 +1071,7 @@ fn packages(app: &mut App, ui: &mut egui::Ui, sc: &Scheme) {
     let w = ui.available_width();
     match app.pkg_tab {
         PkgTab::Vulnerable => {
-            header_row(ui, sc, &[("SEVERITY", 90.0), ("PACKAGE", 200.0), ("INSTALLED", 150.0), ("FIX", 110.0), ("REPOSITORIES", w - 560.0)]);
+            header_row(ui, sc, &[("SEVERITY", 90.0), ("PACKAGE", 200.0), ("INSTALLED", 150.0), ("FIX", 110.0), ("REPOSITORIES  (click a row: where else is it used?)", w - 560.0)]);
             let mut go = None;
             egui::ScrollArea::vertical().id_salt("pk").auto_shrink([false, false]).show(ui, |ui| {
                 for p in &app.packages {
@@ -1083,7 +1084,7 @@ fn packages(app: &mut App, ui: &mut egui::Ui, sc: &Scheme) {
                     sev_pill(&mut pu, Severity::of(&p.severity), 70.0);
                     let mut x = rect.left() + 90.0;
                     put_text(ui, pos2(x, y - 8.0), &p.package, FontId::proportional(14.5), sc.on_surface, 190.0);
-                    put_text(ui, pos2(x, y + 10.0), &format!("{} findings{}", p.findings, if p.no_fix > 0 { format!(", {} without a fix", p.no_fix) } else { String::new() }), FontId::proportional(11.5), sc.on_surface_variant, 190.0);
+                    put_text(ui, pos2(x, y + 10.0), &format!("{} finding{}{}", p.findings, if p.findings == 1 { "" } else { "s" }, if p.no_fix > 0 { format!(", {} without a fix", p.no_fix) } else { String::new() }), FontId::proportional(11.5), sc.on_surface_variant, 190.0);
                     x += 200.0;
                     put_text(ui, pos2(x, y), &p.installed_versions.join(", "), FontId::monospace(12.5), sc.on_surface, 140.0);
                     x += 150.0;
@@ -1093,9 +1094,9 @@ fn packages(app: &mut App, ui: &mut egui::Ui, sc: &Scheme) {
                     };
                     put_text(ui, pos2(x, y), &fix, FontId::monospace(12.5), fc, 100.0);
                     x += 110.0;
-                    put_text(ui, pos2(x, y - 8.0), &format!("{} repos", p.repo_count), FontId::proportional(13.0), sc.on_surface, w - 570.0);
+                    put_text(ui, pos2(x, y - 8.0), &format!("{} repo{}", p.repo_count, if p.repo_count == 1 { "" } else { "s" }), FontId::proportional(13.0), sc.on_surface, w - 570.0);
                     put_text(ui, pos2(x, y + 10.0), &p.repos.join(", "), FontId::proportional(11.5), sc.on_surface_variant, w - 570.0);
-                    if resp.on_hover_text("Where else is it used?").clicked() {
+                    if resp.clicked() {
                         go = Some(p.package.clone());
                     }
                 }

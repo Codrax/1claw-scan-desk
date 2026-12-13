@@ -25,7 +25,7 @@ fn main() {
                 .with_title("Scan Desk")
                 .with_app_id("scan-desk")
                 .with_inner_size([1240.0, 780.0])
-                .with_min_inner_size([960.0, 560.0]),
+                .with_min_inner_size([1000.0, 600.0]),
             ..Default::default()
         };
         if let Err(e) = eframe::run_native("Scan Desk", opts, Box::new(|cc| Ok(Box::new(app::App::new(cc))))) {
